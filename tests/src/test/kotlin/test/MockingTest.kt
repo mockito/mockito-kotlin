@@ -286,6 +286,24 @@ class MockingTest : TestBase() {
     }
 
     @Test
+    fun mock_withSettingsAPI_withoutAnnotations() {
+        /* Given */
+        val mock = mock<AnnotatedClass>(withoutAnnotations = true)
+
+        /* Then */
+        expect(mock::class.java.isAnnotationPresent(MockTestAnnotation::class.java)).toBe(false)
+    }
+
+    @Test
+    fun mock_withSettingsAPI_annotations_preservedByDefault() {
+        /* Given */
+        val mock = mock<AnnotatedClass>()
+
+        /* Then */
+        expect(mock::class.java.isAnnotationPresent(MockTestAnnotation::class.java)).toBe(true)
+    }
+
+    @Test
     fun mockStubbing_withSettingsAPI_extraInterfaces() {
         /* Given */
         val mock = mock<SynchronousFunctions>(extraInterfaces = arrayOf(ExtraInterface::class)) {}

@@ -60,6 +60,8 @@ import org.mockito.stubbing.Answer
  *   [useConstructor].
  * @param lenient (DEPRECATED) Lenient mocks bypass "strict stubbing" validation.
  * @param strictness Specifies strictness level for the mock.
+ * @param withoutAnnotations Disables preservation of annotation metadata on the mocked type and its
+ *   methods, mirroring the mocked type less closely (see [MockSettings.withoutAnnotations]).
  */
 inline fun <reified T : Any> mock(
     extraInterfaces: Array<out KClass<out Any>>? = null,
@@ -75,6 +77,7 @@ inline fun <reified T : Any> mock(
     outerInstance: Any? = null,
     lenient: Boolean = false,
     strictness: Strictness? = if (lenient) Strictness.LENIENT else null,
+    withoutAnnotations: Boolean = false,
 ): T {
     return Mockito.mock(
         T::class.java,
@@ -91,6 +94,7 @@ inline fun <reified T : Any> mock(
             useConstructor = useConstructor,
             outerInstance = outerInstance,
             strictness = strictness,
+            withoutAnnotations = withoutAnnotations,
         ),
     )!!
 }
@@ -115,6 +119,8 @@ inline fun <reified T : Any> mock(
  *   [useConstructor].
  * @param lenient (DEPRECATED) Lenient mocks bypass "strict stubbing" validation.
  * @param strictness Specifies strictness level for the mock.
+ * @param withoutAnnotations Disables preservation of annotation metadata on the mocked type and its
+ *   methods, mirroring the mocked type less closely (see [MockSettings.withoutAnnotations]).
  */
 inline fun <reified T : Any> mock(
     extraInterfaces: Array<out KClass<out Any>>? = null,
@@ -130,6 +136,7 @@ inline fun <reified T : Any> mock(
     outerInstance: Any? = null,
     lenient: Boolean = false,
     strictness: Strictness? = if (lenient) Strictness.LENIENT else null,
+    withoutAnnotations: Boolean = false,
     stubbing: KStubbing<T>.(T) -> Unit,
 ): T {
     return Mockito.mock(
@@ -147,6 +154,7 @@ inline fun <reified T : Any> mock(
                 useConstructor = useConstructor,
                 outerInstance = outerInstance,
                 strictness = strictness,
+                withoutAnnotations = withoutAnnotations,
             ),
         )
         .apply { KStubbing(this).stubbing(this) }!!
@@ -172,6 +180,8 @@ inline fun <reified T : Any> mock(
  *   [useConstructor].
  * @param lenient (DEPRECATED) Lenient mocks bypass "strict stubbing" validation.
  * @param strictness Specifies strictness level for the mock.
+ * @param withoutAnnotations Disables preservation of annotation metadata on the mocked type and its
+ *   methods, mirroring the mocked type less closely (see [MockSettings.withoutAnnotations]).
  */
 fun withSettings(
     extraInterfaces: Array<out KClass<out Any>>? = null,
@@ -187,6 +197,7 @@ fun withSettings(
     outerInstance: Any? = null,
     lenient: Boolean = false,
     strictness: Strictness? = if (lenient) Strictness.LENIENT else null,
+    withoutAnnotations: Boolean = false,
 ): MockSettings =
     Mockito.withSettings().apply {
         extraInterfaces?.let { extraInterfaces(*it.map { it.java }.toTypedArray()) }
@@ -201,6 +212,7 @@ fun withSettings(
         useConstructor?.let { useConstructor(*it.args) }
         outerInstance?.let { outerInstance(it) }
         strictness?.let { strictness(it) }
+        if (withoutAnnotations) withoutAnnotations()
     }
 
 /**
