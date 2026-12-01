@@ -277,3 +277,10 @@ class Foo {
 }
 
 class Bar
+
+// Classes for withoutAnnotations test
+
+annotation class MockTestAnnotation
+
+@MockTestAnnotation
+open class AnnotatedClass
