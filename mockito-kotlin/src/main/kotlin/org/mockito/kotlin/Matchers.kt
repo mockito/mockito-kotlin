@@ -153,6 +153,8 @@ inline fun <reified T : Any> argWhere(noinline predicate: (T) -> Boolean): T {
 
 /** Matches an argument that is instance of the given class. */
 inline fun <reified T : Any> isA(): T {
+    if (T::class.isValue) return anyValueClass()
+
     return ArgumentMatchers.isA(T::class.java) ?: createInstance()
 }
 

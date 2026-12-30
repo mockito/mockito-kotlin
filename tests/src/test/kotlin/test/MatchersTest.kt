@@ -819,6 +819,22 @@ class MatchersTest : TestBase() {
         }
 
         @Test
+        fun isA_withValueClass() {
+            mock<SynchronousFunctions>().apply {
+                valueClass(ValueClass("Content"))
+                verify(this).valueClass(isA<ValueClass>())
+            }
+        }
+
+        @Test
+        fun isA_withLongValueClass() {
+            mock<SynchronousFunctions>().apply {
+                longValueClass(LongValueClass(123))
+                verify(this).longValueClass(isA<LongValueClass>())
+            }
+        }
+
+        @Test
         fun same_withNonNullArgument() {
             mock<SynchronousFunctions>().apply {
                 string("")
