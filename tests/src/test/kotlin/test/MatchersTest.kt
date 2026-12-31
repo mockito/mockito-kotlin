@@ -782,6 +782,22 @@ class MatchersTest : TestBase() {
         }
 
         @Test
+        fun valueClassArgCheck() {
+            mock<SynchronousFunctions>().apply {
+                valueClass(ValueClass("Content"))
+                verify(this).valueClass(check { expect(it.content).toBe("Content") })
+            }
+        }
+
+        @Test
+        fun longValueClassArgCheck() {
+            mock<SynchronousFunctions>().apply {
+                longValueClass(LongValueClass(123))
+                verify(this).longValueClass(check { expect(it.value).toBe(123L) })
+            }
+        }
+
+        @Test
         fun checkProperlyFails() {
             mock<SynchronousFunctions>().apply {
                 closedList(listOf(Closed(), Closed()))
