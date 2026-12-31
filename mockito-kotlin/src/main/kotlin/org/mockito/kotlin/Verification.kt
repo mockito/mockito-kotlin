@@ -29,6 +29,7 @@ import org.mockito.Mockito
 import org.mockito.kotlin.internal.KInOrderDecorator
 import org.mockito.kotlin.internal.createInstance
 import org.mockito.kotlin.internal.safeRunBlocking
+import org.mockito.kotlin.internal.toKotlinType
 import org.mockito.verification.VerificationAfterDelay
 import org.mockito.verification.VerificationMode
 import org.mockito.verification.VerificationWithTimeout
@@ -256,7 +257,7 @@ fun only(): VerificationMode {
  * @param predicate A function that performs actions to verify an argument [T].
  */
 inline fun <reified T : Any> check(noinline predicate: (T) -> Unit): T {
-    return Mockito.argThat { arg: T? ->
+    return Mockito.argThat { arg: Any? ->
         if (arg == null)
             error(
                 """
@@ -269,11 +270,12 @@ inline fun <reified T : Any> check(noinline predicate: (T) -> Unit): T {
             )
 
         try {
-            predicate(arg)
+            // A value class argument arrives unboxed, so box it before handing it to the predicate.
+            predicate(arg.toKotlinType(T::class))
             true
         } catch (e: Error) {
             e.printStackTrace()
             false
         }
-    } ?: createInstance(T::class)
+    } as T? ?: createInstance(T::class)
 }
