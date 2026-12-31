@@ -277,5 +277,5 @@ inline fun <reified T : Any> check(noinline predicate: (T) -> Unit): T {
             e.printStackTrace()
             false
         }
-    } as T? ?: createInstance(T::class)
+    } ?: createInstance(T::class)
 }
