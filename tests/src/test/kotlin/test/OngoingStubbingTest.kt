@@ -456,6 +456,53 @@ class OngoingStubbingTest : TestBase() {
     }
 
     @Test
+    fun `should stub function call with doAnswer to return value class`() {
+        val valueClass = ValueClass("A")
+        val mock = mock<SynchronousFunctions> { on { valueClassResult() } doAnswer { valueClass } }
+
+        val result: ValueClass = mock.valueClassResult()
+
+        expect(result).toBe(valueClass)
+    }
+
+    @Test
+    fun `should stub function call with doAnswer to return long value class`() {
+        val longValueClass = LongValueClass(42)
+        val mock =
+            mock<SynchronousFunctions> { on { longValueClassResult() } doAnswer { longValueClass } }
+
+        val result: LongValueClass = mock.longValueClassResult()
+
+        expect(result).toBe(longValueClass)
+    }
+
+    @Test
+    fun `should stub function call with doAnswer to return nullable long value class`() {
+        val longValueClass = LongValueClass(42)
+        val mock =
+            mock<SynchronousFunctions> {
+                on { nullableLongValueClassResult() } doAnswer { longValueClass }
+            }
+
+        val result: LongValueClass? = mock.nullableLongValueClassResult()
+
+        expect(result).toBe(longValueClass)
+    }
+
+    @Test
+    fun `should stub function call with doAnswer to return boolean value class`() {
+        val booleanValueClass = BooleanValueClass(true)
+        val mock =
+            mock<SynchronousFunctions> {
+                on { booleanValueClassResult() } doAnswer { booleanValueClass }
+            }
+
+        val result: BooleanValueClass = mock.booleanValueClassResult()
+
+        expect(result).toBe(booleanValueClass)
+    }
+
+    @Test
     fun `should stub function call with doAnswer to return Result of integer`() {
         val successValue = 123
         val mock =
