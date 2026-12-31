@@ -27,9 +27,9 @@ package org.mockito.kotlin.internal
 
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
 import kotlinx.coroutines.runBlocking
-import org.mockito.kotlin.mock
 
 internal fun <T> safeRunBlocking(block: suspend () -> T): T {
     return try {
@@ -72,17 +72,14 @@ internal fun <T> safeRunBlocking(block: suspend () -> T): T {
 private fun <T> bareBasicsRunBlocking(block: suspend () -> T): T {
     val completion = SimpleContinuation<T>()
     block.startCoroutine(completion)
-    return completion.result!!.let { result ->
-        result.exceptionOrNull()?.let { throw it }
-        result.getOrNull()!!
-    }
+    return completion.result!!.getOrThrow()
 }
 
 private class SimpleContinuation<T> : Continuation<T> {
     var result: Result<T>? = null
 
     override val context: CoroutineContext
-        get() = mock()
+        get() = EmptyCoroutineContext
 
     override fun resumeWith(result: Result<T>) {
         this.result = result
