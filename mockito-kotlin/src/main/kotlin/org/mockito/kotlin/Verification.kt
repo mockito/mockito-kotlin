@@ -249,9 +249,25 @@ fun only(): VerificationMode {
 }
 
 /**
- * For usage with verification only.
+ * Checks an argument during verification only.
  *
- * For example: verify(myObject).doSomething(check { assertThat(it, is("Test")) })
+ * `verify(myObject).doSomething(check { assertEquals("Test", it) })`
+ *
+ * `times(1)` counts matching calls to the mock. While finding and counting matches, Mockito may
+ * evaluate [predicate] more than once for the same call. Keep the predicate free of side effects.
+ *
+ * To read an iterator just once, capture it with [argumentCaptor] and call `next()` after
+ * verification.
+ *
+ * ```kotlin
+ * val consume = mock<(Iterator<String>) -> Unit>()
+ * val names = listOf("Ada", "Lin").iterator()
+ * consume(names)
+ *
+ * val captor = argumentCaptor<Iterator<String>>()
+ * verify(consume).invoke(captor.capture())
+ * assertEquals("Ada", captor.singleValue.next())
+ * ```
  *
  * @param predicate A function that performs actions to verify an argument [T].
  */

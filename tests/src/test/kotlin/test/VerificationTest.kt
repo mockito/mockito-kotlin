@@ -2,6 +2,7 @@ package test
 
 import com.nhaarman.expect.expect
 import java.util.concurrent.Callable
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.exceptions.base.MockitoAssertionError
 import org.mockito.kotlin.*
@@ -47,6 +48,18 @@ class VerificationTest : TestBase() {
 
             inOrder(this).verify(this, calls(2)).string(any())
         }
+    }
+
+    @Test
+    fun readCapturedIteratorAfterVerification() {
+        val consume = mock<(Iterator<String>) -> Unit>()
+        val names = listOf("Ada", "Lin").iterator()
+        consume(names)
+
+        val captor = argumentCaptor<Iterator<String>>()
+        verify(consume).invoke(captor.capture())
+        assertEquals("Ada", captor.singleValue.next())
+        assertEquals("Lin", names.next())
     }
 
     @Test
