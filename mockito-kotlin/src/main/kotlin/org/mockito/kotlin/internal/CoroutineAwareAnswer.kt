@@ -56,11 +56,15 @@ internal class CoroutineAwareAnswer<T> private constructor(private val delegate:
                     ?: SuspendableAnswer { invocation -> delegate.answer(invocation) }
             }
 
-        return wrappedAnswer.answer(invocation)?.conditionallyUnboxAnswer(invokedKotlinFunction)
-            as T
+        return wrappedAnswer
+            .answer(invocation)
+            ?.conditionallyUnboxAnswer(invokedKotlinFunction, invocation.method.returnType) as T
     }
 
-    private fun Any.conditionallyUnboxAnswer(invokedKotlinFunction: KFunction<*>?): Any? {
+    private fun Any.conditionallyUnboxAnswer(
+        invokedKotlinFunction: KFunction<*>?,
+        jvmReturnType: Class<*>,
+    ): Any? {
         if (invokedKotlinFunction == null) return this
 
         val returnType = invokedKotlinFunction.returnType.jvmErasure
@@ -80,7 +84,8 @@ internal class CoroutineAwareAnswer<T> private constructor(private val delegate:
         if (returnType.isValue && this::class.isValue) {
             return this.unboxValueClass().let { unboxed ->
                 val isPrimitiveValue = unboxed is Number || unboxed is Boolean || unboxed is Char
-                if (isPrimitiveValue) this else unboxed
+                // A function that returns the primitive itself needs the unboxed value.
+                if (isPrimitiveValue && !jvmReturnType.isPrimitive) this else unboxed
             }
         }
 
